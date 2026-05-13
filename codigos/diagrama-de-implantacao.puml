@@ -1,0 +1,39 @@
+@startuml
+title Diagrama de Implantacao - Sistema de Gestao das Olimpiadas (SGO)
+
+skinparam node {
+    BackgroundColor #FEFECE
+    BorderColor #A80036
+}
+
+node "Dispositivo do Usuario" as Client <<device>> {
+    artifact "Navegador Web" as Browser
+}
+
+cloud "Internet" as Net {
+}
+
+node "Servidor de Aplicacao" as AppServer <<server>> {
+    node "Apache Tomcat" as Tomcat {
+        artifact "sgo.war" as War {
+            component [Interface de Usuario] as UI
+            component [Modulo de Competicoes] as MC
+            component [Modulo de Inscricoes] as MI
+            component [Modulo de Alocacao] as MA
+            component [Modulo de Resultados] as MR
+            component [Modulo de Relatorios] as MRel
+        }
+    }
+}
+
+node "Servidor de Banco de Dados" as DBServer <<server>> {
+    database "PostgreSQL" as DB {
+        artifact "sgo_database" as Schema
+    }
+}
+
+Browser -- Net : HTTPS
+Net -- Tomcat : HTTPS
+Tomcat -- DB : JDBC / TCP 5432
+
+@enduml

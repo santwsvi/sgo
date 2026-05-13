@@ -1,0 +1,39 @@
+@startuml
+title Diagrama de Pacotes - Sistema de Gestao das Olimpiadas (SGO)
+
+skinparam package {
+    BackgroundColor #FEFECE
+    BorderColor #A80036
+    ArrowColor #A80036
+}
+
+package "sgo" {
+
+    package "competicoes" #E8F5E9 {
+        class Competicao
+        class Modalidade
+        enum StatusCompeticao
+    }
+
+    package "inscricoes" #E3F2FD {
+        class Atleta
+        class Inscricao
+    }
+
+    package "locais" #FFF3E0 {
+        class Local
+    }
+
+    package "resultados" #FCE4EC {
+        class Resultado
+        class Pais
+        enum Medalha
+    }
+}
+
+competicoes ..> inscricoes : depende >
+competicoes ..> locais : depende >
+resultados ..> competicoes : depende >
+resultados ..> inscricoes : depende >
+
+@enduml

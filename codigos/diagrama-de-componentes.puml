@@ -1,0 +1,51 @@
+@startuml
+title Diagrama de Componentes - Sistema de Gestao das Olimpiadas (SGO)
+
+skinparam component {
+    BackgroundColor #FEFECE
+    BorderColor #A80036
+    ArrowColor #A80036
+}
+
+package "Camada de Apresentacao" {
+    [Interface de Usuario] as UI
+}
+
+package "Camada de Negocio" {
+    [Modulo de Competicoes] as MC
+    [Modulo de Inscricoes] as MI
+    [Modulo de Alocacao] as MA
+    [Modulo de Resultados] as MR
+    [Modulo de Relatorios] as MRel
+}
+
+package "Camada de Dados" {
+    [Repositorio de Dados] as RD
+}
+
+database "Banco de Dados" as BD
+
+interface "API REST" as API
+
+UI -- API
+API -- MC
+API -- MI
+API -- MA
+API -- MR
+API -- MRel
+
+MC ..> MI : consulta atletas >
+MC ..> MA : solicita alocacao >
+MR ..> MC : consulta competicao >
+MRel ..> MR : consulta resultados >
+MA ..> RD : verifica disponibilidade >
+
+MC --> RD : persiste >
+MI --> RD : persiste >
+MA --> RD : persiste >
+MR --> RD : persiste >
+MRel --> RD : consulta >
+
+RD --> BD : JDBC >
+
+@enduml

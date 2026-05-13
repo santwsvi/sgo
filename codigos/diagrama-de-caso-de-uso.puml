@@ -1,0 +1,70 @@
+@startuml
+title Diagrama de Caso de Uso - Sistema de Gestao das Olimpiadas (SGO)
+
+left to right direction
+
+skinparam actorStyle awesome
+skinparam usecase {
+    BackgroundColor #FEFECE
+    BorderColor #A80036
+    ArrowColor #A80036
+}
+
+actor "Organizador" as Org
+actor "Atleta" as Atl
+actor "Juiz" as Juiz
+actor "Comite Olimpico" as Comite
+
+rectangle "Sistema de Gestao das Olimpiadas (SGO)" {
+    usecase "Cadastrar Competicao" as UC1
+    usecase "Inscrever Atleta" as UC2
+    usecase "Alocar Local" as UC3
+    usecase "Registrar Resultados" as UC4
+    usecase "Gerar Relatorio\nde Medalhas" as UC5
+    usecase "Consultar Quadro\nde Medalhas" as UC6
+    usecase "Gerenciar Modalidades" as UC7
+    usecase "Validar Inscricao" as UC8
+    usecase "Verificar Conflito\nde Horario" as UC9
+}
+
+Org --> UC1
+Org --> UC3
+Org --> UC7
+Atl --> UC2
+Juiz --> UC4
+Comite --> UC5
+Comite --> UC6
+
+UC1 ..> UC9 : <<include>>
+UC2 ..> UC8 : <<include>>
+UC5 ..> UC4 : <<include>>
+UC6 .> UC5 : <<extend>>
+
+note right of UC1
+    RN1: Competicao inclui nome,
+    modalidade, data, horario,
+    local e lista de atletas
+end note
+
+note right of UC2
+    RN2: Atleta pode participar de varias
+    competicoes, mas so pode representar
+    um pais em cada modalidade
+end note
+
+note bottom of UC3
+    RN3: Um local so pode abrigar
+    uma competicao por vez
+end note
+
+note right of UC4
+    RN4: Registrar 1o, 2o e 3o
+    lugares apos a competicao
+end note
+
+note right of UC5
+    RN5: Relatorio por pais com
+    medalhas de ouro, prata e bronze
+end note
+
+@enduml

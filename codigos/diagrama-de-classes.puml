@@ -1,0 +1,97 @@
+@startuml
+title Diagrama de Classes - Sistema de Gestao das Olimpiadas (SGO)
+
+skinparam class {
+    BackgroundColor #FEFECE
+    BorderColor #A80036
+    ArrowColor #A80036
+}
+
+enum Medalha {
+    OURO
+    PRATA
+    BRONZE
+}
+
+enum StatusCompeticao {
+    AGENDADA
+    EM_ANDAMENTO
+    FINALIZADA
+    CANCELADA
+}
+
+class Competicao {
+    - id: int
+    - nome: String
+    - data: Date
+    - horario: Time
+    - status: StatusCompeticao
+    + agendarCompeticao(): void
+    + iniciarCompeticao(): void
+    + finalizarCompeticao(): void
+    + getInscritos(): List<Inscricao>
+}
+
+class Modalidade {
+    - id: int
+    - nome: String
+    - tipo: String
+    - descricao: String
+    + getNome(): String
+    + getCompeticoes(): List<Competicao>
+}
+
+class Atleta {
+    - id: int
+    - nome: String
+    - dataNascimento: Date
+    - genero: String
+    + inscrever(competicao: Competicao): Inscricao
+    + getResultados(): List<Resultado>
+}
+
+class Pais {
+    - id: int
+    - nome: String
+    - sigla: String
+    - bandeira: String
+    + getTotalMedalhas(): int
+    + getMedalhasPorTipo(tipo: Medalha): int
+}
+
+class Local {
+    - id: int
+    - nome: String
+    - endereco: String
+    - capacidade: int
+    + verificarDisponibilidade(data: Date, horario: Time): boolean
+    + alocar(competicao: Competicao): void
+}
+
+class Inscricao {
+    - id: int
+    - dataInscricao: Date
+    - numero: int
+    + validar(): boolean
+    + cancelar(): void
+}
+
+class Resultado {
+    - id: int
+    - posicao: int
+    - tempo: double
+    - medalha: Medalha
+    + registrar(): void
+    + getMedalha(): Medalha
+}
+
+Modalidade "1" *-- "1..*" Competicao : contem >
+Competicao "1" -- "1" Local : realizada em >
+Competicao "1" *-- "0..*" Inscricao : possui >
+Competicao "1" *-- "0..3" Resultado : gera >
+Atleta "1" -- "0..*" Inscricao : realiza >
+Atleta "1" -- "0..*" Resultado : obtem >
+Atleta "0..*" -- "1" Pais : representa >
+Resultado -- Medalha : tipo >
+
+@enduml
