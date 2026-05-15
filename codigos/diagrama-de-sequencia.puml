@@ -1,0 +1,154 @@
+@startuml
+title Diagrama de Sequencia - Sistema de Gestao das Olimpiadas (SGO)
+
+skinparam sequence {
+    ArrowColor #A80036
+    LifeLineBorderColor #A80036
+    ParticipantBackgroundColor #FEFECE
+    ParticipantBorderColor #A80036
+    ActorBorderColor #A80036
+}
+
+actor "Atleta" as Atl
+actor "Organizador" as Org
+actor "Juiz" as Juiz
+participant "SGO" as SGO
+entity "Inscricao" as Insc
+entity "Competicao" as Comp
+entity "Local" as Loc
+entity "Resultado" as Res
+database "Banco de Dados" as BD
+
+== Inscricao de Atleta em Competicao ==
+
+Atl -> SGO : solicitar inscricao(competicaoId)
+activate SGO
+
+SGO -> BD : buscar competicao(competicaoId)
+activate BD
+BD --> SGO : dadosCompeticao
+deactivate BD
+
+SGO -> BD : buscar atleta(atletaId)
+activate BD
+BD --> SGO : dadosAtleta
+deactivate BD
+
+SGO -> Insc : validar()
+activate Insc
+
+Insc -> BD : verificar vinculo atleta/pais
+activate BD
+BD --> Insc : paisAtleta
+deactivate BD
+
+Insc -> BD : verificar inscricoes na modalidade
+activate BD
+BD --> Insc : inscricoesExistentes
+deactivate BD
+
+alt Atleta ja representa outro pais nesta modalidade
+    Insc --> SGO : inscricao invalida
+    SGO --> Atl : erro: atleta ja representa\noutro pais nesta modalidade
+else Inscricao valida
+    Insc -> BD : salvar inscricao(atletaId, competicaoId, data)
+    activate BD
+    BD --> Insc : inscricaoConfirmada
+    deactivate BD
+    Insc --> SGO : inscricao validada
+end
+
+deactivate Insc
+SGO --> Atl : confirmacao de inscricao
+deactivate SGO
+
+== Alocacao de Local para Competicao ==
+
+Org -> SGO : alocar local(competicaoId, localId, data, horario)
+activate SGO
+
+SGO -> BD : buscar local(localId)
+activate BD
+BD --> SGO : dadosLocal
+deactivate BD
+
+SGO -> Loc : verificarDisponibilidade(data, horario)
+activate Loc
+
+Loc -> BD : consultar alocacoes(localId, data)
+activate BD
+BD --> Loc : alocacoesExistentes
+deactivate BD
+
+alt Local ocupado no horario solicitado
+    Loc --> SGO : indisponivel (horarios ocupados)
+    SGO --> Org : erro: local ocupado\n(lista de horarios ocupados)
+else Local disponivel
+    Loc -> Comp : associar local a competicao
+    activate Comp
+    Comp -> BD : atualizar competicao(localId)
+    activate BD
+    BD --> Comp : competicaoAtualizada
+    deactivate BD
+    Comp --> Loc : associacao confirmada
+    deactivate Comp
+
+    Loc -> BD : registrar alocacao(localId, competicaoId, data, horario)
+    activate BD
+    BD --> Loc : alocacaoRegistrada
+    deactivate BD
+
+    Loc --> SGO : alocacao confirmada
+end
+
+deactivate Loc
+SGO --> Org : confirmacao de alocacao
+deactivate SGO
+
+== Registro de Resultados ==
+
+Juiz -> SGO : registrar resultados(competicaoId, resultados[])
+activate SGO
+
+SGO -> BD : buscar competicao(competicaoId)
+activate BD
+BD --> SGO : dadosCompeticao
+deactivate BD
+
+SGO -> Comp : verificar status
+activate Comp
+Comp --> SGO : statusCompeticao
+deactivate Comp
+
+alt Status != FINALIZADA
+    SGO --> Juiz : erro: competicao ainda\nnao foi finalizada
+else Competicao FINALIZADA
+    loop para cada posicao [1o, 2o, 3o lugar]
+        SGO -> Res : registrar(atletaId, posicao, tempo, medalha)
+        activate Res
+
+        Res -> BD : buscar atleta(atletaId)
+        activate BD
+        BD --> Res : dadosAtleta
+        deactivate BD
+
+        Res -> BD : salvar resultado(competicaoId, atletaId, posicao, tempo, medalha)
+        activate BD
+        BD --> Res : resultadoSalvo
+        deactivate BD
+
+        Res --> SGO : resultado registrado
+        deactivate Res
+    end
+
+    SGO -> BD : atualizar quadro de medalhas por pais
+    activate BD
+    BD --> SGO : quadroAtualizado
+    deactivate BD
+
+    SGO --> Juiz : resultados registrados com sucesso
+end
+
+deactivate SGO
+
+@enduml

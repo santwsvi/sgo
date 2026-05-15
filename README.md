@@ -89,6 +89,11 @@ Ilustra a arquitetura fisica do sistema, incluindo dispositivo do usuario, servi
 
 <img src="imagens/diagrama-de-implantacao.png" alt="Diagrama de Implantacao" width="800"/>
 
+### Diagrama de Sequencia
+Modela a interacao entre os atores (Atleta, Organizador e Juiz) e o sistema nas tres funcionalidades principais: inscricao de atletas em competicoes (com validacao de pais por modalidade), alocacao de locais (com verificacao de conflito de horario) e registro de resultados (com atualizacao do quadro de medalhas). Evidencia a ordem das mensagens, fluxos alternativos de erro e operacoes realizadas.
+
+<img src="imagens/diagrama-de-sequencia.png" alt="Diagrama de Sequencia" width="800"/>
+
 ## Estrutura do Repositorio
 
 ```
@@ -99,13 +104,15 @@ sgo/
 │   ├── diagrama-de-classes.puml
 │   ├── diagrama-de-pacotes.puml
 │   ├── diagrama-de-componentes.puml
-│   └── diagrama-de-implantacao.puml
+│   ├── diagrama-de-implantacao.puml
+│   └── diagrama-de-sequencia.puml
 └── imagens/
     ├── diagrama-de-caso-de-uso.png
     ├── diagrama-de-classes.png
     ├── diagrama-de-pacotes.png
     ├── diagrama-de-componentes.png
-    └── diagrama-de-implantacao.png
+    ├── diagrama-de-implantacao.png
+    └── diagrama-de-sequencia.png
 ```
 
 ## Tecnologias
